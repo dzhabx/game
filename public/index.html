@@ -415,7 +415,31 @@ const player = { x: 0, z: 8, y: 0, vy: 0, vx: 0, vz: 0, yaw: 0, pitch: 0, hp: 10
 let currentWeapon = 'rifle';
 const ownedWeapons = new Set(['rifle']);
 let ammo = WEAPONS.rifle.mag, reloading = false, reloadT = 0, lastShot = -1, kick = 0, flash = 0, firing = false;
-const weapon = () => WEAPONS[currentWeapon];
+const weapon = () => WEAPONS[currentWeapon];function applyGunSkin() {
+  const skins = {
+    rifle: {
+      color: 0x2a323c,
+      stripe: 0xffb400
+    },
+    carbine: {
+      color: 0x174b50,
+      stripe: 0x37d6cc
+    },
+    scatter: {
+      color: 0x503020,
+      stripe: 0xff8a3d
+    },
+    plasma: {
+      color: 0x39265e,
+      stripe: 0xb58cff
+    }
+  };
+
+  const skin = skins[currentWeapon] || skins.rifle;
+
+  metal.color.setHex(skin.color);
+  stripMat.color.setHex(skin.stripe);
+}
 let shots = 0, hits = 0, kills = 0, score = 0, wave = 0, vig = 0, shake = 0, bob = 0;
 let intermission = 0, waveActive = false, spawnTimer = 0, bannerTimer = null, hitTimer = null, best = 0;
 const enemies = [], projs = [], picks = [], parts = [], tracers = [], spawnQueue = [];
@@ -867,6 +891,8 @@ function chooseWeapon(id) {
     score -= W.cost; ownedWeapons.add(id);
   }
   currentWeapon = id; ammo = W.mag; reloading = false; reloadT = 0;
+  metal.color.setHex(W.color);
+stripMat.color.setHex(W.color);
   banner(W.name, 'Weapon equipped', 1200);
   renderShop(); updateHud();
 }
